@@ -25,7 +25,9 @@ SOFTWARE.
 
 using System.Collections;
 using System.Collections.Generic;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 
 namespace Climbing
@@ -57,9 +59,11 @@ namespace Climbing
 
         void Update()
         {
+            if (Application.isPlaying) return;
             if (updateConnections)
             {
                 GetPoints();
+                foreach (Point point in allPoints) point.neighbours.Clear();
                 CreateDirections();
                 CreateConnections();
                 RefreshAll();

@@ -42,7 +42,7 @@ namespace Climbing
         private bool anim = false;
 
 
-        void Start()
+        void Awake()
         {
             cameraOffset = GetComponent<CinemachineCameraOffset>();
         }
@@ -51,9 +51,9 @@ namespace Climbing
         void Update()
         {
             //Lerps Camera Position to the new offset
-            if (anim)
+            if (anim && cameraOffset != null)
             {
-                curTime += Time.deltaTime / maxTime;
+                curTime += Time.deltaTime / Mathf.Max(maxTime, 0.001f);
                 cameraOffset.m_Offset = Vector3.Lerp(cameraOffset.m_Offset, _target, curTime);
             }
 

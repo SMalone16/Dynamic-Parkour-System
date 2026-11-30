@@ -59,20 +59,22 @@ namespace Climbing
         //Switches To FreeLook Cam
         public void FreeLookCam()
         {
-            if (curCam != CameraType.Freelook)
+            if (FreeLook != null && Slide != null && curCam != CameraType.Freelook)
             {
                 Slide.Priority = 0;
                 FreeLook.Priority = 1;
+                curCam = CameraType.Freelook;
             }
         }
 
         //Switches To Slide Cam
         public void SlideCam()
         {
-            if (curCam != CameraType.Slide)
+            if (FreeLook != null && Slide != null && curCam != CameraType.Slide)
             {
                 FreeLook.Priority = 0;
                 Slide.Priority = 1;
+                curCam = CameraType.Slide;
             }
         }
     }
