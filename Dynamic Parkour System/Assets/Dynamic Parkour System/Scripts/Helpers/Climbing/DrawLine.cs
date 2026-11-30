@@ -38,7 +38,7 @@ namespace Climbing
 
         void Update()
         {
-            if (refresh)
+            if (!Application.isPlaying && refresh)
             {
                 ConnectedPoints.Clear();
                 refresh = false;

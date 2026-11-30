@@ -33,9 +33,10 @@ namespace Climbing
     [RequireComponent(typeof(ThirdPersonController))]
     public class DetectionCharacterController : MonoBehaviour
     {
-        public bool showDebug = true;
+        public bool showDebug = false;
 
         [Header("Layers")]
+        private readonly Collider[] nearbyColliders = new Collider[64];
         public LayerMask ledgeLayer;
         public LayerMask climbLayer;
 
@@ -62,7 +63,7 @@ namespace Climbing
             }
 
             //Set invalid hit
-            Physics.Raycast(Vector3.zero, Vector3.forward, out hit, 0, -1);
+            hit = default;
             return false;
         }
         public bool FindDropLedgeCollision(out RaycastHit hit)
@@ -71,7 +72,7 @@ namespace Climbing
             {
                 Vector3 origin = transform.position + transform.forward * 0.8f - new Vector3(0, i * 0.15f, 0);
 
-                Debug.DrawLine(origin, transform.position - new Vector3(0, i * 0.15f, 0));
+                if (showDebug) Debug.DrawLine(origin, transform.position - new Vector3(0, i * 0.15f, 0));
 
                 if(Physics.Raycast(origin, -transform.forward, out hit, 0.8f, ledgeLayer))
                 {
@@ -88,7 +89,7 @@ namespace Climbing
             }
 
             //Set invalid hit
-            Physics.Raycast(Vector3.zero, Vector3.forward, out hit, 0, -1);
+            hit = default;
             return false;
         }
 
@@ -222,16 +223,23 @@ namespace Climbing
 
         public void FindAheadPoints(ref List<HandlePoints> list)
         {
-            Collider[] cols = Physics.OverlapSphere(transform.position, 5);
-
-            foreach (var item in cols)
+            // Reuse a buffer for common cases, but do not silently discard results in a dense level.
+            list.Clear();
+            int count = Physics.OverlapSphereNonAlloc(transform.position, 5f, nearbyColliders);
+            Collider[] colliders = nearbyColliders;
+            if (count == nearbyColliders.Length)
             {
-                if (Vector3.Dot(item.transform.position, transform.position) > 0)
-                {
-                    HandlePoints handle = item.GetComponentInChildren<HandlePoints>();
-                    if (handle)
-                        list.Add(handle);
-                }
+                colliders = Physics.OverlapSphere(transform.position, 5f);
+                count = colliders.Length;
+            }
+            for (int i = 0; i < count; i++)
+            {
+                Collider candidate = colliders[i];
+                if (candidate == null) continue;
+                HandlePoints handle = candidate.GetComponentInChildren<HandlePoints>();
+                // Input-relative direction is evaluated by JumpPredictionController.
+                // Do not filter by absolute world coordinates.
+                if (handle != null && !list.Contains(handle)) list.Add(handle);
             }
         }
     }
