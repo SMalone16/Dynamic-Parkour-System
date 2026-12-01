@@ -63,7 +63,14 @@ namespace Climbing
             controls.Player.Drop.canceled += ctx => drop = ctx.ReadValueAsButton();
             controls.Player.Run.performed += ctx => run = ctx.ReadValueAsButton();
             controls.Player.Run.canceled += ctx => run = ctx.ReadValueAsButton();
-            controls.GameManager.Exit.performed += ctx => Exit();
+            // The host game owns quitting; the parkour controller must not exit it.
+        }
+
+        private void OnDestroy()
+        {
+            if (controls == null) return;
+            controls.Dispose();
+            controls = null;
         }
 
         void ToggleRun()
@@ -72,11 +79,6 @@ namespace Climbing
                 run = true;
             else
                 run = false;
-        }
-
-        void Exit()
-        {
-            Application.Quit();
         }
     }
 

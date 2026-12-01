@@ -49,6 +49,7 @@ namespace Climbing
         private bool newPoint = false;
         private float actualSpeed = 0;
         private int accuracy = 50;
+        private List<HandlePoints> nearbyPoints = new List<HandlePoints>(32);
 
         [HideInInspector] public Point curPoint = null;
 
@@ -89,8 +90,7 @@ namespace Climbing
             {
                 if (controller.characterInput.jump && controller.characterInput.movement != Vector2.zero)
                 {
-                    List<HandlePoints> points = new List<HandlePoints>();
-                    controller.characterDetection.FindAheadPoints(ref points);
+                    controller.characterDetection.FindAheadPoints(ref nearbyPoints);
 
                     float minRange = float.NegativeInfinity;
                     float minDist = float.PositiveInfinity;
@@ -112,7 +112,7 @@ namespace Climbing
                         if (controller.characterDetection.ThrowRayOnDirection(transform.position, Vector3.down, 0.5f, out hit))
                         {
                             HandlePoints handle = hit.transform.GetComponentInChildren<HandlePoints>();
-                            if (handle)
+                            if (handle && handle.pointsInOrder != null)
                             {
                                 for (int i = 0; i < handle.pointsInOrder.Count; i++)
                                 {
@@ -127,9 +127,9 @@ namespace Climbing
                     }
 
                     //Find Possible Landing Points relative to player direction Input
-                    foreach (var item in points)
+                    foreach (var item in nearbyPoints)
                     {
-                        if (item.pointType != PointType.Ledge)
+                        if (item != null && item.pointsInOrder != null && item.pointType != PointType.Ledge)
                         {
                             foreach (var point in item.pointsInOrder)
                             {

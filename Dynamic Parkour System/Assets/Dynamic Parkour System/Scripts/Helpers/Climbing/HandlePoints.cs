@@ -35,7 +35,7 @@ namespace Climbing
         [Header("Helper Properties")]
         public PointType pointType;
         [SerializeField] private GameObject pointPrefab;
-        [SerializeField] private float posInterval = 0.5f;
+        [Min(0.05f)] [SerializeField] private float posInterval = 0.5f;
 
         [Header("Update")]
         [SerializeField] private bool deleteAll;
@@ -45,7 +45,7 @@ namespace Climbing
         [Header("Helper Utilities")]
         public Point furthestLeft;
         public Point furthestRight;
-        public List<Point> pointsInOrder;
+        public List<Point> pointsInOrder = new List<Point>();
 
         void HandlePrefab()
         {
@@ -59,10 +59,12 @@ namespace Climbing
 
         void Update()
         {
+            if (Application.isPlaying) return;
             if (createIndicators)
             {
                 createIndicators = false;
                 HandlePrefab();
+                if (pointPrefab == null || pointPrefab.GetComponent<Point>() == null) return;
                 DeteleAll();
                 CreateIndicators();
                 UpdatePoints();
@@ -86,16 +88,13 @@ namespace Climbing
         {
             Point[] ps = GetComponentsInChildren<Point>();
 
-            if (ps.Length < 1)
+            if (ps.Length < 2 || furthestLeft == null || furthestRight == null || pointPrefab == null || pointPrefab.GetComponent<Point>() == null)
             {
                 Debug.Log("No edges Indicators Found");
                 return;
             }
 
             DeletePrevious(ps, furthestLeft, furthestRight);
-
-            ps = null;
-            ps = GetComponentsInChildren<Point>();
 
             CreatePoints(furthestLeft, furthestRight);
         }
@@ -106,45 +105,27 @@ namespace Climbing
             {
                 if (ps[i] != furthestLeft && ps[i] != furthestRight)
                 {
-                    Destroy(ps[i].gameObject.transform.gameObject);
+                    if (ps[i].gameObject != gameObject) DestroyImmediate(ps[i].gameObject);
                 }
             }
         }
 
         void CreatePoints(Point furthestLeft, Point furthestRight)
         {
-            float disLtoR = Vector3.Distance(furthestLeft.transform.position, furthestRight.transform.position);
-            int pointCount = Mathf.FloorToInt(disLtoR / posInterval);
-            Vector3 direction = furthestRight.transform.position - furthestLeft.transform.position;
-            direction.Normalize();
-
-            Vector3[] positions = new Vector3[pointCount];
-
-            float interval = 0.0f;
-            pointsInOrder = new List<Point>();
-            pointsInOrder.Add(furthestLeft);
-
-            for (int i = 0; i < pointCount; i++)
+            float distance = Vector3.Distance(furthestLeft.transform.position, furthestRight.transform.position);
+            float spacing = Mathf.Max(0.05f, posInterval);
+            // Cap generated objects for unusually large ledges or invalid Inspector values.
+            int segments = Mathf.Clamp(Mathf.CeilToInt(distance / spacing), 1, 2048);
+            pointsInOrder = new List<Point>(segments + 1) { furthestLeft };
+            for (int i = 1; i < segments; i++)
             {
-                interval += posInterval;
-
-                positions[i] = furthestLeft.transform.position + (direction * interval);
-
-                if (Vector3.Distance(positions[i], furthestRight.transform.position) >= posInterval)
-                {
-                    GameObject p = Instantiate(pointPrefab, positions[i], furthestLeft.transform.rotation);
-                    p.transform.parent = transform;
-                    Point point = p.GetComponent<Point>();
-                    point.type = pointType;
-                    pointsInOrder.Add(point);
-                }
-                else
-                {
-                    furthestRight.transform.localPosition = transform.InverseTransformPoint(positions[i]);
-                    pointsInOrder.Add(furthestRight);
-                    break;
-                }
+                Vector3 position = Vector3.Lerp(furthestLeft.transform.position, furthestRight.transform.position, (float)i / segments);
+                GameObject instance = Instantiate(pointPrefab, position, furthestLeft.transform.rotation, transform);
+                Point point = instance.GetComponent<Point>();
+                point.type = pointType;
+                pointsInOrder.Add(point);
             }
+            pointsInOrder.Add(furthestRight);
         }
 
         void DeteleAll()
@@ -153,9 +134,10 @@ namespace Climbing
 
             for (int i = 0; i < ps.Length; i++)
             {
-                DestroyImmediate(ps[i].transform.gameObject);
+                if (ps[i].gameObject != gameObject) DestroyImmediate(ps[i].gameObject);
             }
 
+            if (pointsInOrder == null) pointsInOrder = new List<Point>();
             pointsInOrder.Clear();
         }
 
@@ -182,13 +164,14 @@ namespace Climbing
         public Point GetClosestPoint(Vector3 playerPos)
         {
             Point ret = null;
+            if (pointsInOrder == null) return null;
             float minDist = float.PositiveInfinity;
             for (int i = 0; i < pointsInOrder.Count; i++)
             {
                 if (pointsInOrder[i] == null)
                     continue;
 
-                float dist = Vector3.Distance(pointsInOrder[i].transform.position, playerPos);
+                float dist = (pointsInOrder[i].transform.position - playerPos).sqrMagnitude;
                 if (dist < minDist)
                 {
                     minDist = dist;

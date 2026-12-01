@@ -16,7 +16,11 @@ namespace Climbing
                 return;
 
             if (t.ConnectedPoints.Count == 0)
-                t.ConnectedPoints.AddRange(t.transform.GetComponent<HandlePointConnection>().GetAllConnections());
+            {
+                var manager = t.GetComponent<HandlePointConnection>();
+                if (manager == null) return;
+                t.ConnectedPoints.AddRange(manager.GetAllConnections());
+            }
             
             for (int i = 0; i < t.ConnectedPoints.Count; i++)
             {
@@ -44,7 +48,11 @@ namespace Climbing
                 return;
 
             if (t.ConnectedPoints.Count == 0)
-                t.ConnectedPoints.AddRange(t.transform.GetComponent<Point>().neighbours);
+            {
+                var point = t.GetComponent<Point>();
+                if (point == null || point.neighbours == null) return;
+                t.ConnectedPoints.AddRange(point.neighbours);
+            }
 
             for(int i = 0; i < t.ConnectedPoints.Count; i++)
             {

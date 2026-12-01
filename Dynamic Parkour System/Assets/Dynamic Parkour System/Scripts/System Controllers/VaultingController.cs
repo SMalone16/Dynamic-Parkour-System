@@ -27,7 +27,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using System;
-using UnityEditor;
+
 
 namespace Climbing
 {
@@ -64,22 +64,26 @@ namespace Climbing
             if(vaultActions.HasFlag(VaultActions.Vault_Obstacle))
             {
                 Action actionInfo = Resources.Load<Action>("ActionsConfig/VaultObstacle");
-                Add(new VaultObstacle(controller, actionInfo));
+                if (actionInfo != null) Add(new VaultObstacle(controller, actionInfo));
+                else Debug.LogError("Missing parkour action configuration: VaultObstacle", this);
             }
             if (vaultActions.HasFlag(VaultActions.Vault_Over))
             {
                 Action actionInfo = Resources.Load<Action>("ActionsConfig/VaultOver");
-                Add(new VaultOver(controller, actionInfo));
+                if (actionInfo != null) Add(new VaultOver(controller, actionInfo));
+                else Debug.LogError("Missing parkour action configuration: VaultOver", this);
             }
             if (vaultActions.HasFlag(VaultActions.Slide))
             {
                 Action actionInfo = Resources.Load<Action>("ActionsConfig/VaultSlide");
-                Add(new VaultSlide(controller, actionInfo));
+                if (actionInfo != null) Add(new VaultSlide(controller, actionInfo));
+                else Debug.LogError("Missing parkour action configuration: VaultSlide", this);
             }
-            if (vaultActions.HasFlag(VaultActions.Slide))
+            if (vaultActions.HasFlag(VaultActions.Reach))
             {
                 Action actionInfo = Resources.Load<Action>("ActionsConfig/VaultReach");
-                Add(new VaultReach(controller, actionInfo));
+                if (actionInfo != null) Add(new VaultReach(controller, actionInfo));
+                else Debug.LogError("Missing parkour action configuration: VaultReach", this);
             }
             if (vaultActions.HasFlag(VaultActions.Climb_Ledge))
             {

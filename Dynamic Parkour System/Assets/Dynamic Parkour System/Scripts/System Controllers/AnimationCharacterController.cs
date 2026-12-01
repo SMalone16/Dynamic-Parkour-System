@@ -42,11 +42,12 @@ namespace Climbing
 
         private MatchTargetWeightMask matchTargetWeightMask = new MatchTargetWeightMask(Vector3.one, 0);
 
-        void Start()
+        void Awake()
         {
             controller = GetComponent<ThirdPersonController>();
             animator = GetComponent<Animator>();
-            switchCameras = Camera.main.GetComponent<SwitchCameras>();
+            if (switchCameras == null && Camera.main != null)
+                switchCameras = Camera.main.GetComponent<SwitchCameras>();
         }
 
         void Update()
@@ -55,14 +56,9 @@ namespace Climbing
 
             animState = animator.GetCurrentAnimatorStateInfo(0);
 
-            if (animState.IsTag("Root") || animState.IsTag("Drop"))
-            {
-                animator.applyRootMotion = true;
-            }
-            else
-            {
-                animator.applyRootMotion = false;
-            }
+            bool rootMotion = animState.IsTag("Root") || animState.IsTag("Drop");
+            if (animator.applyRootMotion != rootMotion)
+                animator.applyRootMotion = rootMotion;
         }
 
         public void SetAnimVelocity(Vector3 value) { animVelocity = value; animVelocity.y = 0; }
